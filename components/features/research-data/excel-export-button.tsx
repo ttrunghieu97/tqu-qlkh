@@ -1,0 +1,158 @@
+"use client"
+
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Loader2, FileSpreadsheet } from "lucide-react"
+import * as XLSX from "xlsx"
+import type { ResearchRow } from "@/lib/research/row-mapper"
+
+interface ProcessedData {
+  khoa: string
+  boMon: string
+  dinhMuc: string
+  hoVaTen: string
+  ten: string
+  soTietQuyDoi: string
+  soTietDaThucHien: string
+  loai: string
+}
+
+export default function ExcelExportComponent({ rows }: { rows: ResearchRow[] }) {
+  const [loading, setLoading] = useState(false)
+
+  const addPersonDataWithSummary = (result: ProcessedData[], personData: ProcessedData[]) => {
+    result.push(...personData)
+
+    let totalQuyDoi = 0
+    let totalThucHien = 0
+
+    personData.forEach((item) => {
+      const quyDoi = Number.parseFloat(item.soTietQuyDoi) || 0
+      const thucHien = Number.parseFloat(item.soTietDaThucHien) || 0
+      totalQuyDoi += quyDoi
+      totalThucHien += thucHien
+    })
+
+    result.push({
+      khoa: personData[0].khoa,
+      boMon: personData[0].boMon,
+      dinhMuc: personData[0].dinhMuc,
+      hoVaTen: personData[0].hoVaTen,
+      ten: "** TỔNG CỘNG **",
+      soTietQuyDoi: totalQuyDoi.toString(),
+      soTietDaThucHien: totalThucHien.toString(),
+      loai: "",
+    })
+  }
+
+  const buildExportRows = (sourceRows: ResearchRow[]): ProcessedData[] => {
+    const sorted = [...sourceRows].sort((a, b) => {
+      if (a.khoa !== b.khoa) return a.khoa.localeCompare(b.khoa)
+      if (a.boMon !== b.boMon) return a.boMon.localeCompare(b.boMon)
+      return a.hoVaTen.localeCompare(b.hoVaTen)
+    })
+    const result: ProcessedData[] = []
+    let currentPerson = { khoa: "", boMon: "", hoVaTen: "" }
+    let personData: ProcessedData[] = []
+
+    for (const item of sorted) {
+      const processed = {
+        khoa: item.khoa,
+        boMon: item.boMon,
+        dinhMuc: item.dinhMuc,
+        hoVaTen: item.hoVaTen,
+        ten: item.ten,
+        soTietQuyDoi: item.soTietQuyDoi === "N/A" ? "" : item.soTietQuyDoi,
+        soTietDaThucHien: item.soTietDaThucHien === "N/A" ? "" : item.soTietDaThucHien,
+        loai: item.loai,
+      }
+
+      if (
+        item.khoa === currentPerson.khoa &&
+        item.boMon === currentPerson.boMon &&
+        item.hoVaTen === currentPerson.hoVaTen
+      ) {
+        personData.push(processed)
+      } else {
+        if (personData.length > 0) addPersonDataWithSummary(result, personData)
+        currentPerson = { khoa: item.khoa, boMon: item.boMon, hoVaTen: item.hoVaTen }
+        personData = [processed]
+      }
+    }
+
+    if (personData.length > 0) addPersonDataWithSummary(result, personData)
+    return result
+  }
+
+  const exportToExcel = async () => {
+    setLoading(true)
+
+    try {
+      const data = buildExportRows(rows)
+      if (data.length === 0) return
+
+      const wb = XLSX.utils.book_new()
+      const excelData = data.map((item) => ({
+        Khoa: item.khoa,
+        "Bộ môn": item.boMon,
+        "Họ và tên giảng viên": item.hoVaTen,
+        "Định mức": item.dinhMuc,
+        Tên: item.ten,
+        "Số tiết quy đổi": item.soTietQuyDoi,
+        "Số tiết đã thực hiện": item.soTietDaThucHien,
+        Loại: item.loai,
+      }))
+      const ws = XLSX.utils.json_to_sheet(excelData)
+      ws["!cols"] = [
+        { wch: 25 },
+        { wch: 25 },
+        { wch: 25 },
+        { wch: 20 },
+        { wch: 30 },
+        { wch: 15 },
+        { wch: 15 },
+        { wch: 15 },
+      ]
+
+      const merges = []
+      for (let i = 0; i < data.length; i++) {
+        let endRow = i + 1
+        while (endRow < data.length && data[i].khoa === data[endRow].khoa) endRow++
+        if (endRow - i > 1) merges.push({ s: { r: i + 1, c: 0 }, e: { r: endRow, c: 0 } })
+        i = endRow - 1
+      }
+      for (let i = 0; i < data.length; i++) {
+        let endRow = i + 1
+        while (endRow < data.length && data[i].khoa === data[endRow].khoa && data[i].boMon === data[endRow].boMon) endRow++
+        if (endRow - i > 1) merges.push({ s: { r: i + 1, c: 1 }, e: { r: endRow, c: 1 } })
+        i = endRow - 1
+      }
+      for (let i = 0; i < data.length; i++) {
+        let endRow = i + 1
+        while (endRow < data.length && data[i].khoa === data[endRow].khoa && data[i].boMon === data[endRow].boMon && data[i].hoVaTen === data[endRow].hoVaTen) endRow++
+        if (endRow - i > 1) {
+          merges.push({ s: { r: i + 1, c: 2 }, e: { r: endRow, c: 2 } })
+          merges.push({ s: { r: i + 1, c: 3 }, e: { r: endRow, c: 3 } })
+        }
+        i = endRow - 1
+      }
+      ws["!merges"] = merges
+
+      XLSX.utils.book_append_sheet(wb, ws, "Báo cáo hoạt động khoa học")
+      const now = new Date()
+      const filename = `bao-cao-hoat-dong-khoa-hoc-${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, "0")}-${now.getDate().toString().padStart(2, "0")}.xlsx`
+      XLSX.writeFile(wb, filename)
+    } catch (error) {
+      console.error("Error exporting to Excel:", error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <Button onClick={exportToExcel} disabled={loading} className="bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 disabled:from-slate-300 disabled:to-slate-400 shadow-lg transition-all duration-200 whitespace-nowrap">
+      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4 mr-1" />}
+      {loading ? "Đang tải..." : "Xuất Excel"}
+    </Button>
+  )
+}

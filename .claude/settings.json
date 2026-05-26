@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Bash(ls *)",
+      "Bash(pwd)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(npm run lint)",
+      "Bash(npm run build)",
+      "Bash(npm run test)",
+      "Bash(npm run client:generate)",
+      "Bash(npm run client:verify)",
+      "Bash(npm --prefix apps/api run arch:check)",
+      "Bash(npm --prefix apps/api run test)",
+      "Bash(npm --prefix apps/api run test:cov*)",
+      "Bash(npm --prefix apps/api run test:e2e*)",
+      "Bash(npm --prefix apps/api run openapi:json*)",
+      "Bash(npm --prefix apps/api run db:push)",
+      "Bash(npm --prefix apps/api run db:generate)",
+      "Bash(npm --prefix apps/api run db:migrate)",
+      "Bash(npm --prefix apps/api run db:seed)",
+      "Bash(npm --prefix apps/api run db:reset)",
+      "Bash(npm --prefix apps/api run db:prepare*)",
+      "Bash(npm --prefix apps/api run dev:bootstrap)",
+      "Bash(npm --prefix apps/web run lint)",
+      "Bash(npm --prefix apps/web run typecheck)",
+      "Bash(npm --prefix apps/web run client:generate)",
+      "Bash(npm --prefix apps/web run client:verify)",
+      "Bash(npm --prefix apps/web run dev)",
+      "Bash(npm --prefix apps/api run dev)",
+      "mcp__ide__getDiagnostics"
+    ],
+    "ask": [
+      "Bash(git push*)",
+      "Bash(git reset*)",
+      "Bash(git checkout *)",
+      "Bash(rm *)",
+      "Bash(npm --prefix apps/api run db:drop*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"Git push affects shared remote state. Confirm before proceeding.\"}}'",
+            "if": "Bash(git push*)",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "printf '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"Database drop is destructive. Confirm before proceeding.\"}}'",
+            "if": "Bash(npm --prefix apps/api run db:drop*)",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf '{\"systemMessage\":\"Project Claude setup active: use /pre-pr-check before PR, /contract-sync after API contract changes, /db-flow for schema work, /dev-bootstrap for local startup.\"}'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "codex@openai-codex": true
+  },
+  "enabledMcpjsonServers": [
+    "postman"
+  ]
+}

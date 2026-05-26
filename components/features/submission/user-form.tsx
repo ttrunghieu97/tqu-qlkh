@@ -573,34 +573,34 @@ export function UserForm() {
         const files = item.taiLieu || []
         const taiLieuPaths = files.length
           ? await Promise.all(
-              files.map(async (file, fileIndex) => {
-                const progressKey = `${loaiDuLieu}-${itemIndex}-${fileIndex}`
-                const uploadedFile = await uploadFileToR2({
-                  values,
-                  loaiDuLieu,
-                  file,
-                  itemIndex,
-                  fileIndex,
-                  onProgress: (loaded) => {
-                    const previous = progressState.fileProgress.get(progressKey) || 0
-                    progressState.fileProgress.set(progressKey, loaded)
-                    progressState.uploadedBytes += Math.max(loaded - previous, 0)
-                    setUploadProgress({
-                      uploaded: progressState.uploadedFiles,
-                      total: progressState.totalFiles,
-                      percent: Math.min(99, Math.round((progressState.uploadedBytes / Math.max(progressState.totalBytes, 1)) * 100)),
-                    })
-                  },
-                })
-                progressState.uploadedFiles += 1
-                setUploadProgress({
-                  uploaded: progressState.uploadedFiles,
-                  total: progressState.totalFiles,
-                  percent: Math.round((progressState.uploadedBytes / Math.max(progressState.totalBytes, 1)) * 100),
-                })
-                return uploadedFile
-              }),
-            )
+            files.map(async (file, fileIndex) => {
+              const progressKey = `${loaiDuLieu}-${itemIndex}-${fileIndex}`
+              const uploadedFile = await uploadFileToR2({
+                values,
+                loaiDuLieu,
+                file,
+                itemIndex,
+                fileIndex,
+                onProgress: (loaded) => {
+                  const previous = progressState.fileProgress.get(progressKey) || 0
+                  progressState.fileProgress.set(progressKey, loaded)
+                  progressState.uploadedBytes += Math.max(loaded - previous, 0)
+                  setUploadProgress({
+                    uploaded: progressState.uploadedFiles,
+                    total: progressState.totalFiles,
+                    percent: Math.min(99, Math.round((progressState.uploadedBytes / Math.max(progressState.totalBytes, 1)) * 100)),
+                  })
+                },
+              })
+              progressState.uploadedFiles += 1
+              setUploadProgress({
+                uploaded: progressState.uploadedFiles,
+                total: progressState.totalFiles,
+                percent: Math.round((progressState.uploadedBytes / Math.max(progressState.totalBytes, 1)) * 100),
+              })
+              return uploadedFile
+            }),
+          )
           : item.taiLieuPaths || []
 
         return { ...item, taiLieuPaths }
@@ -841,7 +841,7 @@ export function UserForm() {
               </div>
               <div className="mt-6">
                 <Label htmlFor="dinhMuc" className="text-sm font-medium text-gray-700">Định mức lao động của giảng viên</Label>
-                <p className="mt-1 max-w-4xl text-sm leading-6 text-gray-500">Nhập số giờ định mức sau khi đã tính theo chức danh, thời gian công tác và các khoản giảm trừ.</p>
+                <p className="text-sm font-medium text-gray-500">Ví dụ: Lê Văn Hùng = ((6 tháng giảng viên chính * (225/11)) + (2 tháng giảng viên cao cấp * 310/11) +  (3 tháng giảng viên cao cấp * 310/11)*30% Phó Phòng) -  6 giờ chủ tịch công đoàn bộ phận = 198.44 giờ. </p>
                 <Input id="dinhMuc" {...registerWithClear("dinhMuc")} placeholder="Nhập định mức lao động" className={cn("mt-2 h-11 border-gray-200 shadow-sm focus-visible:ring-2 focus-visible:ring-amber-500", form.formState.errors.dinhMuc && "border-red-500 focus-visible:ring-red-500")} />
               </div>
               <div className="mt-8">

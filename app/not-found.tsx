@@ -1,20 +1,7 @@
-'use client'
-
-import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 
 export default function NotFound() {
-  const [rotation, setRotation] = useState(0)
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setRotation((prev) => (prev + 5) % 360)
-    }, 50)
-
-    return () => clearInterval(interval)
-  }, [])
-
   return (
     <div className="relative z-50 flex flex-col items-center justify-center min-h-screen bg-slate-200 px-4 overflow-hidden">
       {/* Nội dung */}
@@ -22,13 +9,14 @@ export default function NotFound() {
         <h1 className="flex items-center justify-center text-[100px] font-bold tracking-tight text-slate-950">
           4
           <div
-            className="relative w-[80px] h-[80px] mx-1"
-            style={{ transform: `rotate(${rotation}deg)` }}
+            className="relative w-[80px] h-[80px] mx-1 animate-spin"
+            style={{ animationDuration: '3s' }}
           >
             <Image
               src="/logo.png"
               alt="Logo trường đại học"
               fill
+              sizes="80px"
               className="object-contain"
             />
           </div>

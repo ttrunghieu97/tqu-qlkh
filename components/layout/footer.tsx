@@ -11,13 +11,16 @@ export default function Footer() {
           <div className="lg:col-span-3">
             <div className="flex flex-col items-center text-center gap-4 mb-8">
               <div className="rounded-full bg-white p-1">
-                <Image
-                  src="/img/favicon.png"
-                  alt="Logo"
-                  width={150}
-                  height={150}
-                  style={{ width: 'auto', height: 'auto' }}
-                />
+                <div className="relative h-[150px] w-[150px]">
+                  <Image
+                    src="/img/favicon.png"
+                    alt="Logo"
+                    fill
+                    sizes="150px"
+                    className="rounded-full object-contain"
+                    loading="lazy"
+                  />
+                </div>
               </div>
               <div className="leading-tight">
                 <h2 className="font-bold text-2xl uppercase">trường đại học tân trào</h2>
@@ -41,23 +44,22 @@ export default function Footer() {
                 </p>
               </div>
               <div className="flex justify-center space-x-4 mb-4">
-                {/* Social Media Icons */}
-                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer">
+                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
                   <FaFacebook className="text-2xl hover:text-amber-600" />
                 </a>
-                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer">
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="Youtube">
                   <FaYoutube className="text-2xl hover:text-amber-600" />
                 </a>
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
                   <FaInstagram className="text-2xl hover:text-amber-600" />
                 </a>
-                <a href="https://twitter.com" target="_blank" rel="noopener noreferrer">
+                <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
                   <FaTwitter className="text-2xl hover:text-amber-600" />
                 </a>
-                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">
+                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
                   <FaLinkedin className="text-2xl hover:text-amber-600" />
                 </a>
-                <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer">
+                <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
                   <FaTiktok className="text-2xl hover:text-amber-600" />
                 </a>
               </div>
@@ -78,6 +80,7 @@ export default function Footer() {
                     style={{ border: 0 }}
                     allowFullScreen
                     loading="lazy"
+                    title="Bản đồ chỉ dẫn Trường Đại học Tân Trào"
                   ></iframe>
                 </div>
               </div>

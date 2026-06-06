@@ -1,18 +1,23 @@
 import { Suspense } from "react"
 import MergedTable from "@/components/features/research-data/research-table"
+import { getResearchData } from "@/lib/research/query-service"
+import { DataPageSkeleton } from "@/components/ui/skeleton"
+
+export const dynamic = "force-dynamic"
+
+async function TableWrapper() {
+  const result = await getResearchData(new URLSearchParams())
+  const initialData = result.success && result.data ? result.data : {
+    Detai: [], Baibao: [], Sach: [], Huongdan: [], Giaithuong: []
+  }
+
+  return <MergedTable initialData={initialData} />
+}
 
 export default function Page() {
   return (
-    <Suspense fallback={
-      <div className="flex min-h-[60vh] items-center justify-center bg-white">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-gray-200 border-t-gray-900" />
-          <h3 className="text-sm font-semibold text-gray-950">Đang tải dữ liệu</h3>
-          <p className="mt-1 text-sm text-gray-500">Vui lòng chờ trong giây lát...</p>
-        </div>
-      </div>
-    }>
-      <MergedTable />
+    <Suspense fallback={<DataPageSkeleton />}>
+      <TableWrapper />
     </Suspense>
   )
 }

@@ -10,7 +10,7 @@ export default function Header() {
 				<div className="container mx-auto flex flex-col lg:flex-row items-center justify-between">
 					<Link href="/" className="flex items-center mb-4 lg:mb-0">
 						<div className="relative w-[130px] h-[130px] mr-4 flex-shrink-0">
-							<Image src="/img/favicon.png" alt="TTrU Logo" fill sizes="130px" className="object-contain" />
+							<Image src="/img/favicon.png" alt="TTrU Logo" fill sizes="130px" className="object-contain" priority />
 						</div>
 						<div className="text-center lg:text-left">
 							<h1 className="text-2xl font-bold uppercase dark:text-gray-100 text-center">UBND Tỉnh Tuyên Quang</h1>
@@ -21,7 +21,7 @@ export default function Header() {
 					</Link>
 					<div className="hidden md:flex items-center">
 						<div className="relative w-[400px] h-[135px]">
-							<Image src="/img/thong-diep.png" alt="Thông điệp" fill sizes="400px" className="object-contain" loading="eager" />
+							<Image src="/img/thong-diep.png" alt="Thông điệp" fill sizes="400px" className="object-contain" priority />
 						</div>
 					</div>
 				</div>

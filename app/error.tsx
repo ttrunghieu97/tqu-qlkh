@@ -18,7 +18,7 @@ export default function Error({
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-200 py-12 px-4">
-      <div className="text-center bg-white p-10 rounded-xl shadow-lg border border-slate-400 max-w-md">
+      <div className="text-center bg-white p-10 rounded-xl shadow-lg border border-slate-400 max-w-md" role="alert">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100 mb-6 border border-red-300">
           <AlertTriangle className="h-8 w-8 text-red-700" />
         </div>

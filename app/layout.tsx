@@ -39,9 +39,18 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi">
+      <head>
+        <link rel="preconnect" href="https://www.google.com" />
+      </head>
       <body className={`${inter.className} bg-white text-foreground antialiased`}>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-amber-500 focus:px-4 focus:py-2 focus:text-white focus:shadow-lg"
+        >
+          Chuyển đến nội dung chính
+        </a>
         <Header />
-        <main>
+        <main id="main-content">
           {children}
         </main>
         <ActionSidebar />

@@ -3,7 +3,6 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Loader2, FileSpreadsheet } from "lucide-react"
-import * as XLSX from "xlsx"
 import type { ResearchRow } from "@/lib/research/row-mapper"
 
 interface ProcessedData {
@@ -91,6 +90,7 @@ export default function ExcelExportComponent({ rows }: { rows: ResearchRow[] }) 
       const data = buildExportRows(rows)
       if (data.length === 0) return
 
+      const XLSX = await import("xlsx")
       const wb = XLSX.utils.book_new()
       const excelData = data.map((item) => ({
         Khoa: item.khoa,

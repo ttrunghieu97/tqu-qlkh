@@ -1,6 +1,5 @@
 "use client"
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
-import type React from "react"
 import { useSearchParams } from "next/navigation"
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -12,8 +11,8 @@ import { boMonByKhoa } from "@/lib/research/departments"
 import DownloadAllFileButton from "@/components/features/research-data/download-all-files-button"
 import ExcelExportComponent from "@/components/features/research-data/excel-export-button"
 import Link from "next/link"
-import type { ResearchApiResponse } from "@/lib/research/api-types"
 import { mapResearchApiDataToRows, type ResearchRow } from "@/lib/research/row-mapper"
+import { DataPageSkeleton } from "@/components/ui/skeleton"
 
 const getRowKey = (row: { hoVaTen: string; khoa: string; boMon: string }) =>
   `${row.hoVaTen}|||${row.khoa}|||${row.boMon}`
@@ -31,7 +30,7 @@ function getCellStateClass(isHighlighted: boolean, isHovered: boolean) {
   return `${isHovered ? "bg-amber-50" : "bg-white"} ${baseCellStateClass}`
 }
 
-export default function MergedTable() {
+export default function MergedTable({ initialData }: { initialData: any }) {
   const searchParams = useSearchParams()
   const highlightsParam = searchParams.get("highlights")
   const highlightKeys = useMemo(
@@ -57,9 +56,15 @@ export default function MergedTable() {
     kha: "Khá",
   }
 
-  const [data, setData] = useState<ResearchRow[]>([])
-  const [filteredData, setFilteredData] = useState<ResearchRow[]>([])
-  const [loading, setLoading] = useState(true)
+  const [data, setData] = useState<ResearchRow[]>(() => {
+    try {
+      return mapResearchApiDataToRows(initialData)
+    } catch {
+      return []
+    }
+  })
+  const [filteredData, setFilteredData] = useState<ResearchRow[]>(data)
+  const [loading, setLoading] = useState(false)
 
   // Search states
   const [searchName, setSearchName] = useState("")
@@ -78,10 +83,6 @@ export default function MergedTable() {
     return boMonByKhoa[selectedKhoa] || []
   }
 
-  const handleSearchKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    // No-op after logging removal
-  }
-
   const handleKhoaChange = (value: string) => {
     setSelectedKhoa(value)
   }
@@ -89,21 +90,6 @@ export default function MergedTable() {
   const handleBoMonChange = (value: string) => {
     setSelectedBoMon(value)
   }
-
-  const fetchData = useCallback(async () => {
-    try {
-      const response = await fetch("/api/research")
-      const result: ResearchApiResponse = await response.json()
-
-      if (result.success) {
-        setData(mapResearchApiDataToRows(result.data))
-      }
-    } catch (error) {
-      console.error("Error fetching data:", error)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
 
   const filterData = useCallback(() => {
     let filtered = data
@@ -129,6 +115,8 @@ export default function MergedTable() {
 
     setFilteredData(filtered)
   }, [data, searchName, selectedKhoa, selectedBoMon])
+
+  const hasActiveFilters = searchName !== "" || selectedKhoa !== "all" || selectedBoMon !== "all"
 
   const clearFilters = () => {
     setSearchName("")
@@ -191,10 +179,6 @@ export default function MergedTable() {
   }, [filteredData])
 
   useEffect(() => {
-    fetchData()
-  }, [fetchData])
-
-  useEffect(() => {
     if (highlightKeys.length > 0 && data.length > 0) {
       if (highlightedParamRef.current === highlightsParam) return
 
@@ -253,15 +237,7 @@ export default function MergedTable() {
   }
 
   if (loading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-white">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-gray-200 border-t-gray-900" />
-          <h3 className="text-sm font-semibold text-gray-950">Đang tải dữ liệu</h3>
-          <p className="mt-1 text-sm text-gray-500">Vui lòng chờ trong giây lát...</p>
-        </div>
-      </div>
-    )
+    return <DataPageSkeleton />
   }
 
   const boMonOptions = getBoMonOptions()
@@ -282,8 +258,13 @@ export default function MergedTable() {
             </p>
           </div>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="rounded-full border border-gray-200 bg-white px-3 py-1 text-sm font-medium text-gray-600 shadow-sm">
-              {filteredData.length} / {data.length} bản ghi
+            <div className="flex items-center gap-2">
+              <div className="rounded-full border border-gray-200 bg-white px-3 py-1 text-sm font-medium text-gray-600 shadow-sm">
+                {filteredData.length} / {data.length} bản ghi
+              </div>
+              {filteredData.length !== data.length && (
+                <span className="text-xs text-amber-600 font-medium">(đang lọc)</span>
+              )}
             </div>
           </div>
 
@@ -295,7 +276,6 @@ export default function MergedTable() {
                   placeholder="Tìm tên giảng viên hoặc tên công trình..."
                   value={searchName}
                   onChange={(e) => setSearchName(e.target.value)}
-                  onKeyPress={handleSearchKeyPress}
                   className="border-gray-200 pl-10 text-gray-950 shadow-sm focus-visible:ring-2 focus-visible:ring-amber-500"
                 />
               </div>
@@ -321,7 +301,7 @@ export default function MergedTable() {
                   ))}
                 </SelectContent>
               </Select>
-              <Button onClick={handleClearFiltersClick} className="bg-gray-900 text-white shadow-sm transition-colors hover:bg-gray-800 whitespace-nowrap">
+              <Button onClick={handleClearFiltersClick} disabled={!hasActiveFilters} className="bg-gray-900 text-white shadow-sm transition-colors hover:bg-gray-800 whitespace-nowrap">
                 Xóa bộ lọc
               </Button>
               <ExcelExportComponent rows={filteredData} />
@@ -331,16 +311,24 @@ export default function MergedTable() {
         </div>
 
         {filteredData.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center">
+          <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center" role="status">
             <Search className="mx-auto h-8 w-8 text-gray-400" />
-            <h3 className="mt-4 text-sm font-semibold text-gray-950">Không có dữ liệu phù hợp</h3>
-            <p className="mt-1 text-sm text-gray-500">Thử thay đổi từ khóa tìm kiếm hoặc xóa bộ lọc.</p>
-            <Button onClick={handleClearFiltersClick} variant="outline" className="mt-4 border-gray-200 bg-white shadow-sm hover:bg-gray-50">
-              Xóa bộ lọc
-            </Button>
+            <h3 className="mt-4 text-sm font-semibold text-gray-950">
+              {data.length === 0 ? "Chưa có dữ liệu" : "Không có dữ liệu phù hợp"}
+            </h3>
+            <p className="mt-1 text-sm text-gray-500">
+              {data.length === 0
+                ? "Chưa có sản phẩm khoa học nào được kê khai."
+                : "Thử thay đổi từ khóa tìm kiếm hoặc xóa bộ lọc."}
+            </p>
+            {hasActiveFilters && (
+              <Button onClick={handleClearFiltersClick} variant="outline" className="mt-4 border-gray-200 bg-white shadow-sm hover:bg-gray-50">
+                Xóa bộ lọc
+              </Button>
+            )}
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06),0_8px_24px_rgba(15,23,42,0.04)]">
+          <div className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06),0_8px_24px_rgba(15,23,42,0.04)]" role="region" aria-label="Bảng dữ liệu sản phẩm khoa học">
             <div className="overflow-x-auto">
               <Table className="text-sm">
                 <TableHeader className="bg-gray-100/80">

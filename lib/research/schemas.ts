@@ -46,6 +46,8 @@ export const HuongDanSVSchema = z.object({
   id: z.string(),
   tenDeTai: z.string().min(1),
   nghiemThuLoai: z.string().min(1),
+  soTietQuyDoi: z.string().min(1),
+  soTietDaThucHien: z.string().min(1),
   taiLieuPaths: z.array(LocalUploadResultSchema).optional(),
 });
 

@@ -94,7 +94,7 @@ export function UserForm() {
 
   const createSach = (id: string): Sach => ({ id, loaiSach: "", tenSach: "", nhaXuatBan: "", namXuatBan: "", taiLieuNoiBo: false, taiLieu: null })
 
-  const createHuongDanSV = (id: string): HuongDanSV => ({ id, tenDeTai: "", nghiemThuLoai: "", taiLieu: null })
+  const createHuongDanSV = (id: string): HuongDanSV => ({ id, tenDeTai: "", nghiemThuLoai: "", soTietQuyDoi: "", soTietDaThucHien: "", taiLieu: null })
 
   const createGiaiThuong = (id: string): GiaiThuong => ({ id, tenGiaiThuong: "", taiLieu: null })
 
@@ -325,6 +325,8 @@ export function UserForm() {
           id: Date.now().toString(),
           tenDeTai: "",
           nghiemThuLoai: "",
+          soTietQuyDoi: "",
+          soTietDaThucHien: "",
           taiLieu: null,
         },
       ])
@@ -444,6 +446,8 @@ export function UserForm() {
       const fields: string[] = []
       if (!h.tenDeTai) fields.push("tenDeTai")
       if (!h.nghiemThuLoai) fields.push("nghiemThuLoai")
+      if (!h.soTietQuyDoi) fields.push("soTietQuyDoi")
+      if (!h.soTietDaThucHien) fields.push("soTietDaThucHien")
       if (fields.length > 0) errors[h.id] = fields
     }
     return errors
@@ -653,7 +657,7 @@ export function UserForm() {
         setSachList([{ id: "1", loaiSach: "", tenSach: "", nhaXuatBan: "", namXuatBan: "", taiLieuNoiBo: false, taiLieu: null }])
         break
       case "huong-dan-sv":
-        setHuongDanSVList([{ id: "1", tenDeTai: "", nghiemThuLoai: "", taiLieu: null }])
+        setHuongDanSVList([{ id: "1", tenDeTai: "", nghiemThuLoai: "", soTietQuyDoi: "", soTietDaThucHien: "", taiLieu: null }])
         break
       case "giai-thuong":
         setGiaiThuongList([{ id: "1", tenGiaiThuong: "", taiLieu: null }])
@@ -783,6 +787,8 @@ export function UserForm() {
       fields: [
         ["Tên đề tài", "tenDeTai"],
         ["Nghiệm thu loại", "nghiemThuLoai"],
+        ["Số tiết quy đổi", "soTietQuyDoi"],
+        ["Số tiết đã thực hiện", "soTietDaThucHien"],
       ],
     },
     {
@@ -841,7 +847,7 @@ export function UserForm() {
               </div>
               <div className="mt-6">
                 <Label htmlFor="dinhMuc" className="text-sm font-medium text-gray-700">Định mức lao động của giảng viên</Label>
-                <p className="text-sm font-medium text-gray-500">Ví dụ: Lê Văn Hùng = ((6 tháng giảng viên chính * (225/11)) + (2 tháng giảng viên cao cấp * 310/11) +  (3 tháng giảng viên cao cấp * 310/11)*30% Phó Phòng) -  6 giờ chủ tịch công đoàn bộ phận = 198.44 giờ. </p>
+                <p className="text-sm font-medium text-gray-500">Ví dụ: Lê Văn Hùng = ((6 tháng giảng viên chính * (225/10)) + (2 tháng giảng viên cao cấp * 310/10) +  (3 tháng giảng viên cao cấp * 310/10)*30% Phó Phòng) -  6 giờ chủ tịch công đoàn bộ phận = 218.9 giờ. </p>
                 <Input id="dinhMuc" {...registerWithClear("dinhMuc")} placeholder="Nhập định mức lao động" className={cn("mt-2 h-11 border-gray-200 shadow-sm focus-visible:ring-2 focus-visible:ring-amber-500", form.formState.errors.dinhMuc && "border-red-500 focus-visible:ring-red-500")} />
               </div>
               <div className="mt-8">

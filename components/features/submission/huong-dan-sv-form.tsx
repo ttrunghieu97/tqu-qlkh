@@ -10,6 +10,8 @@ export type HuongDanSV = {
   id: string
   tenDeTai: string
   nghiemThuLoai: string
+  soTietQuyDoi: string
+  soTietDaThucHien: string
   taiLieu: File[] | null
 }
 
@@ -60,6 +62,28 @@ export function HuongDanSVForm({ huongDanSV, updateHuongDanSV, errors = [] }: Hu
               <SelectItem value="kha">Khá</SelectItem>
             </SelectContent>
           </Select>
+        </FieldShell>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <FieldShell id={`soTietQuyDoi-${huongDanSV.id}`} label="Số tiết quy đổi">
+          <Input
+            id={`soTietQuyDoi-${huongDanSV.id}`}
+            value={huongDanSV.soTietQuyDoi}
+            onChange={(event) => updateHuongDanSV(huongDanSV.id, { soTietQuyDoi: event.target.value })}
+            placeholder="Nhập số tiết"
+            className={getFieldClassName(hasError("soTietQuyDoi"))}
+          />
+        </FieldShell>
+
+        <FieldShell id={`soTietDaThucHien-${huongDanSV.id}`} label="Số tiết đã thực hiện">
+          <Input
+            id={`soTietDaThucHien-${huongDanSV.id}`}
+            value={huongDanSV.soTietDaThucHien}
+            onChange={(event) => updateHuongDanSV(huongDanSV.id, { soTietDaThucHien: event.target.value })}
+            placeholder="Nhập số tiết"
+            className={getFieldClassName(hasError("soTietDaThucHien"))}
+          />
         </FieldShell>
       </div>
 

@@ -102,7 +102,7 @@ export function UserForm() {
     Array.from({ length: n }, (_, i) => create(String(i + 1)))
 
   const resizeList = <T extends { id: string }>(list: T[], n: number, create: (id: string) => T): T[] => {
-    const nextLength = Math.min(n, 10)
+    const nextLength = Math.min(n, 20)
     if (list.length >= nextLength) return list.slice(0, nextLength)
 
     return [
@@ -184,7 +184,7 @@ export function UserForm() {
   }
 
   const addDeTai = () => {
-    if (deTaiList.length < 10) {
+    if (deTaiList.length < 20) {
       setDeTaiList([
         ...deTaiList,
         {
@@ -201,7 +201,7 @@ export function UserForm() {
     } else {
       toast({
         title: "Thông báo",
-        description: "Bạn chỉ có thể thêm tối đa 10 đề tài",
+        description: "Bạn chỉ có thể thêm tối đa 20 đề tài",
         variant: "destructive",
       })
     }
@@ -234,7 +234,7 @@ export function UserForm() {
   }
 
   const addBaiBao = () => {
-    if (baiBaoList.length < 10) {
+    if (baiBaoList.length < 20) {
       setBaiBaoList([
         ...baiBaoList,
         {
@@ -254,7 +254,7 @@ export function UserForm() {
     } else {
       toast({
         title: "Thông báo",
-        description: "Bạn chỉ có thể thêm tối đa 10 bài báo",
+        description: "Bạn chỉ có thể thêm tối đa 20 bài báo",
         variant: "destructive",
       })
     }
@@ -278,7 +278,7 @@ export function UserForm() {
   }
 
   const addSach = () => {
-    if (sachList.length < 10) {
+    if (sachList.length < 20) {
       setSachList([
         ...sachList,
         {
@@ -294,7 +294,7 @@ export function UserForm() {
     } else {
       toast({
         title: "Thông báo",
-        description: "Bạn chỉ có thể thêm tối đa 10 sách",
+        description: "Bạn chỉ có thể thêm tối đa 20 sách",
         variant: "destructive",
       })
     }
@@ -318,7 +318,7 @@ export function UserForm() {
   }
 
   const addHuongDanSV = () => {
-    if (huongDanSVList.length < 10) {
+    if (huongDanSVList.length < 20) {
       setHuongDanSVList([
         ...huongDanSVList,
         {
@@ -333,7 +333,7 @@ export function UserForm() {
     } else {
       toast({
         title: "Thông báo",
-        description: "Bạn chỉ có thể thêm tối đa 10 đề tài hướng dẫn",
+        description: "Bạn chỉ có thể thêm tối đa 20 đề tài hướng dẫn",
         variant: "destructive",
       })
     }
@@ -359,7 +359,7 @@ export function UserForm() {
   }
 
   const addGiaiThuong = () => {
-    if (giaiThuongList.length < 10) {
+    if (giaiThuongList.length < 20) {
       setGiaiThuongList([
         ...giaiThuongList,
         {
@@ -371,7 +371,7 @@ export function UserForm() {
     } else {
       toast({
         title: "Thông báo",
-        description: "Bạn chỉ có thể thêm tối đa 10 giải thưởng",
+        description: "Bạn chỉ có thể thêm tối đa 20 giải thưởng",
         variant: "destructive",
       })
     }
@@ -851,15 +851,15 @@ export function UserForm() {
                 <Input id="dinhMuc" {...registerWithClear("dinhMuc")} placeholder="Nhập định mức lao động" className={cn("mt-2 h-11 border-gray-200 shadow-sm focus-visible:ring-2 focus-visible:ring-amber-500", form.formState.errors.dinhMuc && "border-red-500 focus-visible:ring-red-500")} />
               </div>
               <div className="mt-8">
-                <div className="mb-4"><h3 className="text-sm font-semibold text-gray-950">Số lượng từng loại</h3><p className="mt-1 text-sm text-gray-500">Chọn từ 0 đến 10 mục cho mỗi nhóm sản phẩm.</p></div>
+                <div className="mb-4"><h3 className="text-sm font-semibold text-gray-950">Số lượng từng loại</h3><p className="mt-1 text-sm text-gray-500">Chọn từ 0 đến 20 mục cho mỗi nhóm sản phẩm.</p></div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
                   {([["Đề tài", soLuongDeTai, setSoLuongDeTai] as const, ["Bài báo", soLuongBaiBao, setSoLuongBaiBao] as const, ["Sách/Giáo trình", soLuongSach, setSoLuongSach] as const, ["Hướng dẫn SV", soLuongHuongDanSV, setSoLuongHuongDanSV] as const, ["Giải thưởng", soLuongGiaiThuong, setSoLuongGiaiThuong] as const]).map(([label, value, setter]) => (
                     <div key={label} className="rounded-xl border border-gray-200 bg-gray-50 p-3">
                       <Label className="text-sm font-medium text-gray-700">{label}</Label>
                       <div className="mt-2 flex h-10 items-center overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm focus-within:ring-2 focus-within:ring-amber-500">
                         <button type="button" onClick={() => setter(Math.max(0, value - 1))} className="h-full px-3 text-lg font-medium text-gray-500 transition-colors hover:bg-gray-50 hover:text-gray-900">−</button>
-                        <input type="number" min={0} max={10} value={value} onChange={(e) => setter(Number(e.target.value))} className="hide-spinner h-full min-w-0 flex-1 border-x border-gray-200 text-center text-sm font-semibold text-gray-950 outline-none" />
-                        <button type="button" onClick={() => setter(Math.min(10, value + 1))} className="h-full px-3 text-lg font-medium text-gray-500 transition-colors hover:bg-gray-50 hover:text-gray-900">+</button>
+                        <input type="number" min={0} max={20} value={value} onChange={(e) => setter(Number(e.target.value))} className="hide-spinner h-full min-w-0 flex-1 border-x border-gray-200 text-center text-sm font-semibold text-gray-950 outline-none" />
+                        <button type="button" onClick={() => setter(Math.min(20, value + 1))} className="h-full px-3 text-lg font-medium text-gray-500 transition-colors hover:bg-gray-50 hover:text-gray-900">+</button>
                       </div>
                     </div>
                   ))}

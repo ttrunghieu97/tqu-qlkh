@@ -3,7 +3,7 @@ import MergedTable from "@/components/features/research-data/research-table"
 import { getResearchData } from "@/lib/research/query-service"
 import { DataPageSkeleton } from "@/components/ui/skeleton"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 60
 
 async function TableWrapper() {
   const result = await getResearchData(new URLSearchParams())

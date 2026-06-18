@@ -92,7 +92,7 @@ export function UserForm() {
 
   const createBaiBao = (id: string): BaiBao => ({ id, tacGia: "", tenBaiBao: "", thanhVien: [""], xepHangTapChi: "", dangTrenTapChi: "", soTap: "", soDOI: "", soTietQuyDoi: "", soTietDaThucHien: "", taiLieu: null })
 
-  const createSach = (id: string): Sach => ({ id, loaiSach: "", tenSach: "", nhaXuatBan: "", namXuatBan: "", taiLieuNoiBo: false, taiLieu: null })
+  const createSach = (id: string): Sach => ({ id, loaiSach: "", tenSach: "", nhaXuatBan: "", namXuatBan: "", soTietQuyDoi: "", soTietDaThucHien: "", taiLieuNoiBo: false, taiLieu: null })
 
   const createHuongDanSV = (id: string): HuongDanSV => ({ id, tenDeTai: "", nghiemThuLoai: "", soTietQuyDoi: "", soTietDaThucHien: "", taiLieu: null })
 
@@ -287,6 +287,8 @@ export function UserForm() {
           tenSach: "",
           nhaXuatBan: "",
           namXuatBan: "",
+          soTietQuyDoi: "",
+          soTietDaThucHien: "",
           taiLieuNoiBo: false,
           taiLieu: null,
         },
@@ -435,6 +437,8 @@ export function UserForm() {
       if (!s.tenSach) fields.push("tenSach")
       if (!s.nhaXuatBan) fields.push("nhaXuatBan")
       if (!s.namXuatBan) fields.push("namXuatBan")
+      if (!s.soTietQuyDoi) fields.push("soTietQuyDoi")
+      if (!s.soTietDaThucHien) fields.push("soTietDaThucHien")
       if (fields.length > 0) errors[s.id] = fields
     }
     return errors
@@ -654,7 +658,7 @@ export function UserForm() {
         setBaiBaoList([{ id: "1", tacGia: "", tenBaiBao: "", thanhVien: [""], xepHangTapChi: "", dangTrenTapChi: "", soTap: "", soDOI: "", soTietQuyDoi: "", soTietDaThucHien: "", taiLieu: null }])
         break
       case "sach":
-        setSachList([{ id: "1", loaiSach: "", tenSach: "", nhaXuatBan: "", namXuatBan: "", taiLieuNoiBo: false, taiLieu: null }])
+        setSachList([{ id: "1", loaiSach: "", tenSach: "", nhaXuatBan: "", namXuatBan: "", soTietQuyDoi: "", soTietDaThucHien: "", taiLieuNoiBo: false, taiLieu: null }])
         break
       case "huong-dan-sv":
         setHuongDanSVList([{ id: "1", tenDeTai: "", nghiemThuLoai: "", soTietQuyDoi: "", soTietDaThucHien: "", taiLieu: null }])
@@ -776,6 +780,8 @@ export function UserForm() {
         ["Tên sách", "tenSach"],
         ["Nhà xuất bản", "nhaXuatBan"],
         ["Năm xuất bản", "namXuatBan"],
+        ["Số tiết quy đổi", "soTietQuyDoi"],
+        ["Số tiết đã thực hiện", "soTietDaThucHien"],
         ["Tài liệu nội bộ", "taiLieuNoiBo"],
       ],
     },

@@ -14,6 +14,8 @@ export type Sach = {
   tenSach: string
   nhaXuatBan: string
   namXuatBan: string
+  soTietQuyDoi: string
+  soTietDaThucHien: string
   taiLieuNoiBo: boolean
   taiLieu: File[] | null
 }
@@ -81,6 +83,26 @@ export function SachForm({ sach, updateSach, errors = [] }: SachFormProps) {
             onChange={(event) => updateSach(sach.id, { namXuatBan: event.target.value })}
             placeholder="Nhập năm xuất bản"
             className={getFieldClassName(hasError("namXuatBan"))}
+          />
+        </FieldShell>
+
+        <FieldShell id={`soTietQuyDoi-${sach.id}`} label="Số tiết quy đổi">
+          <Input
+            id={`soTietQuyDoi-${sach.id}`}
+            value={sach.soTietQuyDoi}
+            onChange={(event) => updateSach(sach.id, { soTietQuyDoi: event.target.value })}
+            placeholder="Nhập số tiết quy đổi"
+            className={getFieldClassName(hasError("soTietQuyDoi"))}
+          />
+        </FieldShell>
+
+        <FieldShell id={`soTietDaThucHien-${sach.id}`} label="Số tiết đã thực hiện">
+          <Input
+            id={`soTietDaThucHien-${sach.id}`}
+            value={sach.soTietDaThucHien}
+            onChange={(event) => updateSach(sach.id, { soTietDaThucHien: event.target.value })}
+            placeholder="Nhập số tiết đã thực hiện"
+            className={getFieldClassName(hasError("soTietDaThucHien"))}
           />
         </FieldShell>
       </div>

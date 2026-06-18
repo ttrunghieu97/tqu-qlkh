@@ -38,6 +38,8 @@ export const SachSchema = z.object({
   tenSach: z.string().min(1),
   nhaXuatBan: z.string().min(1),
   namXuatBan: z.string().min(1),
+  soTietQuyDoi: z.string().min(1),
+  soTietDaThucHien: z.string().min(1),
   taiLieuNoiBo: z.boolean(),
   taiLieuPaths: z.array(LocalUploadResultSchema).optional(),
 });

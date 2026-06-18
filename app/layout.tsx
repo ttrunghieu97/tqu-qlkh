@@ -5,6 +5,7 @@ import Header from '../components/layout/header';
 import Footer from '@/components/layout/footer';
 import ActionSidebar from '@/components/layout/action-sidebar';
 import { Toaster } from '@/components/ui/toaster';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 const inter = Inter({ subsets: ['latin', 'vietnamese'] })
 
@@ -56,6 +57,7 @@ export default function RootLayout({
         <ActionSidebar />
         <Footer />
         <Toaster />
+        <SpeedInsights />
       </body>
     </html>
   )

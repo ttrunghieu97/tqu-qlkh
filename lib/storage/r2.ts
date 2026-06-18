@@ -102,6 +102,19 @@ export async function headFileInR2(key: string): Promise<{ contentLength?: numbe
   };
 }
 
+export async function createPresignedDownloadUrl(key: string): Promise<string> {
+  if (!validateR2Key(key)) {
+    throw new Error("Invalid file path");
+  }
+
+  const command = new GetObjectCommand({
+    Bucket: env.r2Bucket,
+    Key: key,
+  });
+
+  return getSignedUrl(getR2Client(), command, { expiresIn: 3600 });
+}
+
 export async function getFileFromR2(
   key: string
 ): Promise<{ body: Readable; contentType: string }> {

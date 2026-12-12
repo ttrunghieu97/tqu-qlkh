@@ -90,58 +90,68 @@ export default function ExcelExportComponent({ rows }: { rows: ResearchRow[] }) 
       const data = buildExportRows(rows)
       if (data.length === 0) return
 
-      const XLSX = await import("xlsx")
-      const wb = XLSX.utils.book_new()
-      const excelData = data.map((item) => ({
-        Khoa: item.khoa,
-        "Bộ môn": item.boMon,
-        "Họ và tên giảng viên": item.hoVaTen,
-        "Định mức": item.dinhMuc,
-        Tên: item.ten,
-        "Số tiết quy đổi": item.soTietQuyDoi,
-        "Số tiết đã thực hiện": item.soTietDaThucHien,
-        Loại: item.loai,
-      }))
-      const ws = XLSX.utils.json_to_sheet(excelData)
-      ws["!cols"] = [
-        { wch: 25 },
-        { wch: 25 },
-        { wch: 25 },
-        { wch: 20 },
-        { wch: 30 },
-        { wch: 15 },
-        { wch: 15 },
-        { wch: 15 },
+      const ExcelJS = await import("exceljs")
+      const wb = new ExcelJS.Workbook()
+      const ws = wb.addWorksheet("Báo cáo hoạt động khoa học")
+
+      ws.columns = [
+        { header: "Khoa", key: "khoa", width: 25 },
+        { header: "Bộ môn", key: "boMon", width: 25 },
+        { header: "Họ và tên giảng viên", key: "hoVaTen", width: 25 },
+        { header: "Định mức", key: "dinhMuc", width: 20 },
+        { header: "Tên", key: "ten", width: 30 },
+        { header: "Số tiết quy đổi", key: "soTietQuyDoi", width: 15 },
+        { header: "Số tiết đã thực hiện", key: "soTietDaThucHien", width: 15 },
+        { header: "Loại", key: "loai", width: 15 },
       ]
 
-      const merges = []
+      data.forEach((item) => {
+        ws.addRow(item)
+      })
+
       for (let i = 0; i < data.length; i++) {
         let endRow = i + 1
         while (endRow < data.length && data[i].khoa === data[endRow].khoa) endRow++
-        if (endRow - i > 1) merges.push({ s: { r: i + 1, c: 0 }, e: { r: endRow, c: 0 } })
+        if (endRow - i > 1) ws.mergeCells(i + 2, 1, endRow + 1, 1)
         i = endRow - 1
       }
       for (let i = 0; i < data.length; i++) {
         let endRow = i + 1
         while (endRow < data.length && data[i].khoa === data[endRow].khoa && data[i].boMon === data[endRow].boMon) endRow++
-        if (endRow - i > 1) merges.push({ s: { r: i + 1, c: 1 }, e: { r: endRow, c: 1 } })
+        if (endRow - i > 1) ws.mergeCells(i + 2, 2, endRow + 1, 2)
         i = endRow - 1
       }
       for (let i = 0; i < data.length; i++) {
         let endRow = i + 1
-        while (endRow < data.length && data[i].khoa === data[endRow].khoa && data[i].boMon === data[endRow].boMon && data[i].hoVaTen === data[endRow].hoVaTen) endRow++
+        while (
+          endRow < data.length &&
+          data[i].khoa === data[endRow].khoa &&
+          data[i].boMon === data[endRow].boMon &&
+          data[i].hoVaTen === data[endRow].hoVaTen
+        ) {
+          endRow++
+        }
         if (endRow - i > 1) {
-          merges.push({ s: { r: i + 1, c: 2 }, e: { r: endRow, c: 2 } })
-          merges.push({ s: { r: i + 1, c: 3 }, e: { r: endRow, c: 3 } })
+          ws.mergeCells(i + 2, 3, endRow + 1, 3)
+          ws.mergeCells(i + 2, 4, endRow + 1, 4)
         }
         i = endRow - 1
       }
-      ws["!merges"] = merges
 
-      XLSX.utils.book_append_sheet(wb, ws, "Báo cáo hoạt động khoa học")
+      const buffer = await wb.xlsx.writeBuffer()
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      })
       const now = new Date()
       const filename = `bao-cao-hoat-dong-khoa-hoc-${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, "0")}-${now.getDate().toString().padStart(2, "0")}.xlsx`
-      XLSX.writeFile(wb, filename)
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement("a")
+      link.href = url
+      link.download = filename
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
     } catch (error) {
       console.error("Error exporting to Excel:", error)
     } finally {
